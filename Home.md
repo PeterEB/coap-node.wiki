@@ -1,10 +1,14 @@
 <a name="Overview"></a>
+<br />
+********************************************
 ## 1. Overview
 
 [**OMA Lightweight M2M**](http://technical.openmobilealliance.org/Technical/technical-information/release-program/current-releases/oma-lightweightm2m-v1-0) (LWM2M) is a resource constrained device management protocol relies on [**CoAP**](https://tools.ietf.org/html/rfc7252). And **CoAP** is an application layer protocol that allows devices to communicate with each other RESTfully over the Internet.  
 
 **coap-shepherd** and **coap-node** modules aim to provide a simple way to build and manage a **LWM2M** machine network. 
-![coap-shepherd net](https://github.com/PeterEB/coap-shepherd/blob/master/doc/lwm2m_net.png)  
+
+![coap-shepherd net](https://raw.githubusercontent.com/PeterEB/documents/master/coap-shepherd/media/lwm2m_net.png)  
+
 ### LWM2M Client: coap-node
 
 * It is an implementation of LWM2M Client managed by a **coap-shepherd** Server.
@@ -22,6 +26,8 @@
 
 
 <a name="Features"></a>
+<br />
+********************************************
 ## 2. Features
 
 * Constrained Application Protocol (CoAP)  
@@ -31,11 +37,15 @@
 * Client/server interaction through LWM2M-defined interfaces  
 
 <a name="Installation"></a>
+<br />
+********************************************
 ## 3. Installation
 
 > $ npm install coap-node --save
 
 <a name="Usage"></a>
+<br />
+********************************************
 ## 4. Usage
 
 Client-side example (the following example is how you use `coap-node` on a machine node):
@@ -93,29 +103,17 @@ cnode.write('/lightCtrl/0/onOff', true, function (err, rsp) {
 });
 ```
 
-<a name="APIs"></a>
-## 5. APIs and Events
-
-* [new CoapNode()](#API_CoapNode)
-* [getSmartObject()](#API_getSmartObject)
-* [register()](#API_register)
-* [deregister()](#API_deregister)
-* [update()](#API_update)
-* [checkout()](#API_checkout)
-* [checkin()](#API_checkin)
-* Events
-    * [registered](#EVT_registered), [deregistered](#EVT_deregistered)
-    * [login](#EVT_login), [logout](#EVT_logout), [offline](#EVT_offline), [reconnect](#EVT_reconnect)
-    * [announce](#EVT_announce)
-    * [error](#EVT_error)
-
-*************************************************
+<a name="CoapNodeClass"></a>
+<br />
+********************************************
 ## CoapNode Class
 Exposed by `require('coap-node')`.  
   
-An instance of this class is denoted as **cnode** in this document. Configurations of connection are read from the `config.js` file in the `lib` folder of the module.  
+* An instance of this class is denoted as **cnode** in this document. Configurations of connection are read from the `config.js` file in the `lib` folder of the module.  
 
 <a name="API_CoapNode"></a>
+<br />
+********************************************
 ### new CoapNode(clientName, so[, devAttrs])
 Create a new instance of CoapNode class.
 
@@ -150,8 +148,9 @@ so.init('temperature', 0, {
 var cnode = new CoapNode('foo_name', so);
 ```
 
-*************************************************
 <a name="API_getSmartObject"></a>
+<br />
+********************************************
 ### getSmartObject()
 Get SmartObject on the cnode.  
 
@@ -175,8 +174,9 @@ SmartObject {
 */
 ```
 
-*************************************************
 <a name="API_register"></a>
+<br />
+********************************************
 ### register(ip, port[, callback])
 Send a register request to the Server. When succeeds, cnode will fire a `registered` event and a `login` event. After successfully register, cnode will select a free UDP port to communicate with the Server.
 
@@ -213,8 +213,9 @@ cnode.register('127.0.0.1', 5683, function (err, rsp) {
 });
 ```
 
-*************************************************
 <a name="API_deregister"></a>
+<br />
+********************************************
 ### deregister([callback])
 Send a deregister request to the Server. The Server will remove the cnode from the registry. When succeeds, cnode will fire a `deregistered` event and a `logout` event. 
 
@@ -247,8 +248,9 @@ cnode.deregister(function (err, rsp) {
 });
 ```
 
-*************************************************
 <a name="API_update"></a>
+<br />
+********************************************
 ### update(attrs[, callback])
 Set device attributes of the cnode and send an update request to the Server. After each successfully update, cnode will change the Client UDP port that communicate with the Server.
 
@@ -286,8 +288,9 @@ cnode.update({ lifetime: 12000 }, function (err, rsp) {
 });
 ```
 
-*************************************************
 <a name="API_checkout"></a>
+<br />
+********************************************
 ### checkout([duration, ][callback])
 Send a checkout request to inform the Server that this cnode is going to sleep. When succeeds, cnode will fire a `logout` event. 
 
@@ -327,8 +330,9 @@ cnode.checkout(30, function (err, rsp) {
 });
 ```
 
-*************************************************
 <a name="API_checkin"></a>
+<br />
+********************************************
 ### checkin([callback])
 Send a checkin request to inform the Server that this cnode wake up from sleep. When succeeds, cnode will fire a `login` event. 
 
@@ -361,54 +365,62 @@ cnode.checkin(function (err, rsp) {
 });
 ```
 
-*************************************************
 <a name="EVT_registered"></a>
+<br />
+********************************************
 ### Event: 'registered'
 `function () { }`
 Fired when the cnode successfully registers to the Server.  
 
-*************************************************
 <a name="EVT_deregistered"></a>
+<br />
+********************************************
 ### Event: 'deregistered'
 `function () { }`
 Fired when the cnode successfully deregisters from the Server.  
 
-*************************************************
 <a name="EVT_login"></a>
+<br />
+********************************************
 ### Event: 'login'
 `function () { }`
 Fired when the cnode connects and login to the Server successfully.  
 
-*************************************************
 <a name="EVT_logout"></a>
+<br />
+********************************************
 ### Event: 'logout'
 `function () { }`
 Fired when the cnode disconnects and logout from the Server successfully.  
 
-*************************************************
 <a name="EVT_offline"></a>
+<br />
+********************************************
 ### Event: 'offline'
 `function () { }`
 Fired when the cnode loses its connection to the Server.  
 
-*************************************************
 <a name="EVT_reconnect"></a>
+<br />
+********************************************
 ### Event: 'reconnect'
 `function () { }`
 Fired when the cnode starts to reconnect to the Server..  
 
-*************************************************
 <a name="EVT_announce"></a>
+<br />
+********************************************
 ### Event: 'announce'
 `function (msg) { }`
 Fired when there is an announce from the Server.  
 
 * msg (_String_): the announce messages.
 
-*************************************************
 <a name="EVT_error"></a>
+<br />
+********************************************
 ### Event: 'error'
 `function (err) { }`
 Fired when there is an error occurred.  
 
-*************************************************
+********************************************
