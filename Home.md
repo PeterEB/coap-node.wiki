@@ -398,8 +398,6 @@ Fired when there is an announce from the Server.
 `function (err) { }`
 Fired when there is an error occurred.  
 
-********************************************
-
 <a name="StatusCode"></a>
 <br />
 ********************************************
