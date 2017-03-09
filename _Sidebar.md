@@ -2,8 +2,8 @@
 [**Features**](#Features)  
 [**Installation**](#Installation)  
 [**Usage**](#Usage)  
-[**CoapNode Class**](#CoapNodeClass)
 
+[**CoapNode Class**](#CoapNodeClass)
 * APIs
     * [new CoapNode()](#API_CoapNode)
     * [getSmartObject()](#API_getSmartObject)
@@ -22,3 +22,5 @@
     * [reconnect](#EVT_reconnect)
     * [announce](#EVT_announce)
     * [error](#EVT_error)
+
+[**Status Code**](#StatusCode)
