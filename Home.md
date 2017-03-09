@@ -15,15 +15,13 @@
 * It follows most parts of **LWM2M** specification to meet the requirements of a machine network and devices management.
 * It uses [smartobject](https://github.com/PeterEB/smartobject) as its fundamental of resource organizing on devices. **smartobject** can help you create smart objects with IPSO data model, and it also provides a scheme to help you abstract your hardware into smart objects. You may like to use **smartobject** to create many plugins for your own hardware or modules, i.e., temperature sensor, humidity sensor, light control. Here is a [tutorual of how to plan resources](https://github.com/PeterEB/smartobject/blob/master/docs/resource_plan.md) with smartobject.
 
-###Acronyms and Abbreviations
+<br />
+
+#### Acronyms and Abbreviations
 
 * **Server**: LWM2M Server (server running with [coap-shepherd](https://github.com/PeterEB/coap-shepherd))  
 * **Client** or **Client Device**: LWM2M Client (machine running with [coap-node](https://github.com/PeterEB/coap-node))  
 * **cnode**: instance of CoapNode Class  
-* **oid**: identifier of an Object
-* **iid**: identifier of an Object Instance
-* **rid**: identifier of a Resource
-
 
 <a name="Features"></a>
 <br />
@@ -106,7 +104,7 @@ cnode.write('/lightCtrl/0/onOff', true, function (err, rsp) {
 <a name="CoapNodeClass"></a>
 <br />
 ********************************************
-## CoapNode Class
+## 5. CoapNode Class
 Exposed by `require('coap-node')`.  
   
 * An instance of this class is denoted as **cnode** in this document. Configurations of connection are read from the `config.js` file in the `lib` folder of the module.  
@@ -123,10 +121,19 @@ Create a new instance of CoapNode class.
 2. `so` (_Object_): An smart object that holds all Resources on the device. This object should be an instance of the [SmartObject](https://github.com/PeterEB/smartobject) class.
 3. `devAttrs` (_Object_): Attributes of the Device. The following table shows the details of each property within devAttrs.  
 
-    |  Property  | Type   | Required | Description |
-    |------------|--------|----------|-------------|
-    |  lifetime  | Number | optional | Registration will be removed by the server if a new registration or update from cnode is not received within `lifetime` seconds. Default is 86400 (seconds) |
-    |  version   | String | optional | Minimum supported LWM2M version |
+    |  Property      | Type   | Required | Description |
+    |----------------|--------|----------|-------------|
+    |  lifetime      | Number | optional | Registration will be removed by the server if a new registration or update from cnode is not received within `lifetime` seconds. Default is 86400 (seconds) |
+    |  version       | String | optional | Minimum supported LWM2M version                                                                                                                             |
+    |  manuf         | String | optional | Manufacturer name                                                                                                                                           |
+    |  model         | String | optional | Model name                                                                                                                                                  |
+    |  serial        | String | optional | Serial Number                                                                                                                                               |
+    |  devType       | String | optional | Type of the device                                                                                                                                          |
+    |  firmware      | String | optional | Current firmware version of the device                                                                                                                      |
+    |  hwVer         | String | optional | Current hardware version of the device                                                                                                                      |
+    |  swVer         | String | optional | Current software version of the device                                                                                                                      |
+    |  availPwrSrc   | Number | optional | Power source. (0: DC power; 1: Internal Battery; 2: External Battery; 4: Power over Ethernet; 5: USB; 6: AC power; 7: Solar                                 |
+    |  pwrSrcVoltage | Number | optional | Present voltage for Available Power Sources                                                                                                                 |
 
 **Returns:**  
 
@@ -145,14 +152,17 @@ so.init('temperature', 0, {
     units: 'C'
 });
 
-var cnode = new CoapNode('foo_name', so);
+var cnode = new CoapNode('foo_name', so, {
+    lifetime: 60000,
+    version: 'v1.0.0'
+});
 ```
 
 <a name="API_getSmartObject"></a>
 <br />
 ********************************************
 ### getSmartObject()
-Get SmartObject on the cnode.  
+Get SmartObject on the cnode. You can access its Resources with [read](https://github.com/PeterEB/smartobject#API_read)/[write](https://github.com/PeterEB/smartobject#API_write)/[exec](https://github.com/PeterEB/smartobject#API_exec) methods provided by SmartObject class. 
 
 **Arguments:**  
 
@@ -165,13 +175,17 @@ Get SmartObject on the cnode.
 **Examples:** 
 
 ```js
-cnode.getSmartObject();
+var so = cnode.getSmartObject();
 
-/*
-SmartObject {
-    ...
-}
-*/
+so.read('temperature', 0, 'sensorValue', function (err, data) {
+    if (!err)
+        console.log(data);  // 21
+});
+
+so.write('humidity', 1, 'sensorValue', 15.4, function (err, data) {
+    if (!err)
+        console.log(data);  // 15.4
+});
 ```
 
 <a name="API_register"></a>
@@ -186,16 +200,7 @@ Send a register request to the Server. When succeeds, cnode will fire a `registe
 2. `port` (_String_ | _Number_): Server port.  
 3. `callback` (_Function_): `function (err, rsp) { }`, where `rsp` is the response object with a status code to tell whether this request is successful.  
 
-    * `rsp.status` (_String_)  
-
-        | rsp.status | Status                | Description                                                               |
-        |------------|-----------------------|---------------------------------------------------------------------------|
-        | '2.01'     | Created               | Register operation is completed successfully.                             |
-        | '2.04'     | Changed               | Re-registration and updating device attributes is completed successfully. |
-        | '4.00'     | Bad Request           | Request packet has no clientName or objList attribute in it.              |
-        | '4.05'     | Not Allowed           | The Server is not allowed for registration.                               |
-        | '4.08'     | Timeout               | No response from the Server in 60 secs.                                   |
-        | '5.00'     | Internal Server Error | Something wrong with the Server.                                          |
+    * `rsp.status` (_String_): [Status code](#StatusCode) of the response. Possible status code is '2.01', '2.04', '4.00', '4.04', '4.05', '4.08' and '5.00'.
 
 **Returns:**  
 
@@ -223,14 +228,7 @@ Send a deregister request to the Server. The Server will remove the cnode from t
 
 1. `callback` (_Function_): `function (err, rsp) { }`, where `rsp` is the response object with a status code to tell whether this request is successful.  
 
-    * `rsp.status` (_String_)
-
-        | rsp.status | Status                | Description                               |
-        |------------|-----------------------|-------------------------------------------|
-        | '2.02'     | Deleted               | The device was successfully deregistered. |
-        | '4.04'     | Not Found             | The device was not found on the Server.   |
-        | '4.08'     | Timeout               | No response from the Server in 60 secs.   |
-        | '5.00'     | Internal Server Error | Something wrong with the Server.          |
+    * `rsp.status` (_String_): [Status code](#StatusCode) of the response. Possible status code is '2.02', '4.04', '4.08' and '5.00'.
 
 **Returns:**  
 
@@ -265,16 +263,7 @@ Set device attributes of the cnode and send an update request to the Server. Aft
 
 2. `callback` (_Function_): `function (err, rsp) { }`. Get called after the Server accomplishes the update. `rsp` is the response object with a status code to tell whether this operation is successful.  
 
-    * `rsp.status` (_String_)  
-
-        | rsp.status | Status                | Description                                                |
-        |------------|-----------------------|------------------------------------------------------------|
-        | '2.00'     | Ok                    | No device attribute update needed.                         |
-        | '2.04'     | Changed               | Set device attributes operation is completed successfully. |
-        | '4.00'     | Bad Request           | There is an unrecognized attribute in the update request.  |
-        | '4.04'     | Not Found             | The device was not registered on the Server.               |
-        | '4.08'     | Timeout               | No response from the Server in 60 secs.                    |
-        | '5.00'     | Internal Server Error | Something wrong with the Server.                           |
+    * `rsp.status` (_String_): [Status code](#StatusCode) of the response. Possible status code is '2.00', '2.04', '4.00', '4.04', '4.08' and '5.00'.
 
 **Returns:**  
 
@@ -305,14 +294,7 @@ Send a checkout request to inform the Server that this cnode is going to sleep. 
 
 2. `callback` (_Function_): `function (err, rsp) { }`, where `rsp` is the response object with a status code to tell whether this request is successful.  
 
-    * `rsp.status` (_String_)
-
-        | rsp.status | Status                | Description                                  |
-        |------------|-----------------------|----------------------------------------------|
-        | '2.04'     | Changed               | The device was successfully checkout.        |
-        | '4.04'     | Not Found             | The device was not registered to the Server. |
-        | '4.08'     | Timeout               | No response from the Server in 60 secs.      |
-        | '5.00'     | Internal Server Error | Something wrong with the Server.             |
+    * `rsp.status` (_String_): [Status code](#StatusCode) of the response. Possible status code is '2.04', '4.04', '4.08' and '5.00'.
 
 **Returns:**  
 
@@ -340,14 +322,7 @@ Send a checkin request to inform the Server that this cnode wake up from sleep. 
 
 1. `callback` (_Function_): `function (err, rsp) { }`, where `rsp` is the response object with a status code to tell whether this request is successful.  
 
-    * `rsp.status` (_String_)
-
-        | rsp.status | Status                | Description                                  |
-        |------------|-----------------------|----------------------------------------------|
-        | '2.04'     | Changed               | The device was successfully checkin.         |
-        | '4.04'     | Not Found             | The device was not registered to the Server. |
-        | '4.08'     | Timeout               | No response from the Server in 60 secs.      |
-        | '5.00'     | Internal Server Error | Something wrong with the Server.             |
+    * `rsp.status` (_String_): [Status code](#StatusCode) of the response. Possible status code is '2.04', '4.04', '4.08' and '5.00'.
 
 **Returns:**  
 
@@ -424,3 +399,20 @@ Fired when there is an announce from the Server.
 Fired when there is an error occurred.  
 
 ********************************************
+
+<a name="StatusCode"></a>
+<br />
+********************************************
+## 5. Status Code
+
+|  Code  | Status                | Description                                                                 |
+|--------|-----------------------|-----------------------------------------------------------------------------|
+| '2.00' | OK                    | Everything is fine                                                          |
+| '2.01' | Created               | The Server accepted this creating request successfully                      |
+| '2.02' | Deleted               | The Server accepted this deleting request successfully                      |
+| '2.04' | Changed               | The Server accepted this writing request successfully                       |
+| '4.00' | Bad Request           | There is an unrecognized attribute/parameter within the request message     |
+| '4.04' | Not Found             | This cnode has not register on the Server                                   |
+| '4.05' | Method Not Allowed    | If the Server not allowed for registration, then you will get this response |
+| '4.08' | Timeout               | Request timeout                                                             |
+| '5.00' | Internal Server Error | The Server has some trouble                                                 |
