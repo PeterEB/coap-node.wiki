@@ -9,6 +9,7 @@
 * APIs
     * [new CoapNode()](#API_CoapNode)
     * [getSmartObject()](#API_getSmartObject)
+    * [bootstrap()](#API_bootstrap)
     * [register()](#API_register)
     * [deregister()](#API_deregister)
     * [update()](#API_update)
@@ -16,6 +17,7 @@
     * [checkin()](#API_checkin)
 
 * Events
+    * [bootstrapped](#EVT_bootstrapped)
     * [registered](#EVT_registered)
     * [deregistered](#EVT_deregistered)
     * [login](#EVT_login)
