@@ -188,6 +188,34 @@ so.write('humidity', 1, 'sensorValue', 15.4, function (err, data) {
 });
 ```
 
+<a name="API_bootstrap"></a>
+<br />
+********************************************
+### bootstrap(ip, port[, callback])
+Send a Bootstrap request to the Bootstrap Server. The Bootstrap Server will configure some Resources of the Bootstrap Information. When finished, cnode will fire a `bootstrapped` event. After successfully bootstrapped, cnode will register the configured Servers.
+
+**Arguments:**  
+
+1. `callback` (_Function_): `function (err, rsp) { }`, where `rsp` is the response object with a status code to tell whether this request is successful.  
+
+    * `rsp.status` (_String_): [Status code](#StatusCode) of the response. Possible status code is '2.04', '4.00' and '4.08'.
+
+**Returns:**  
+
+* (none)
+
+**Examples:** 
+
+```js
+cnode.on('bootstrapped', function () {
+    console.log('cnode is bootstrapped');
+});
+
+cnode.bootstrap('leshan.eclipse.org', 5783, function (err, rsp) {
+    console.log(rsp);   // { status: '2.04' }
+});
+```
+
 <a name="API_register"></a>
 <br />
 ********************************************
@@ -339,6 +367,12 @@ cnode.checkin(function (err, rsp) {
     console.log(rsp);   // { status: '2.04' }
 });
 ```
+<a name="EVT_bootstrapped"></a>
+<br />
+********************************************
+### Event: 'bootstrapped'
+`function () { }`
+Fired when the cnode successfully bootstraps to the Bootstrap Server.  
 
 <a name="EVT_registered"></a>
 <br />
