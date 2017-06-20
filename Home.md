@@ -208,7 +208,7 @@ Send a Bootstrap request to the Bootstrap Server. The Bootstrap Server will conf
 
 ```js
 cnode.on('bootstrapped', function () {
-    console.log('cnode is bootstrapped');
+    console.log('cnode bootstrap finished');
 });
 
 cnode.bootstrap('leshan.eclipse.org', 5783, function (err, rsp) {
