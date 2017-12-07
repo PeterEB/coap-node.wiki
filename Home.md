@@ -221,6 +221,7 @@ cnode.configure('192.168.1.113', 5683, {
 });
 
 var so = cnode.getSmartObject();
+
 so.read('lwm2mSecurity', function (err, data) {
     if (!err)
         console.log(data);  // { '0': 
