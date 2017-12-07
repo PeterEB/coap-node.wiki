@@ -9,7 +9,9 @@
 * APIs
     * [new CoapNode()](#API_CoapNode)
     * [getSmartObject()](#API_getSmartObject)
+    * [configure()](#API_configure)
     * [bootstrap()](#API_bootstrap)
+    * [registerAllCfg()](#API_registerAllCfg)
     * [register()](#API_register)
     * [deregister()](#API_deregister)
     * [update()](#API_update)
