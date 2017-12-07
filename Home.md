@@ -189,6 +189,42 @@ so.write('humidity', 1, 'sensorValue', 15.4, function (err, data) {
 });
 ```
 
+<a name="API_configure"></a>
+<br />
+********************************************
+### configure(ip, port[, opts])
+
+
+**Arguments:**  
+
+1. `ip` (_String_): Server ip address.  
+2. `port` (_String_ | _Number_): Server port.  
+3. `opts` (_Object_): The options with possible properties given in the following table.
+
+| Property   | Type   | Description                                             |
+|------------|--------|---------------------------------------------------------|
+| 'lifetime' | Number | Specify the lifetime of the registration in seconds.    |
+| 'pmax'     | Number | The default value the LwM2M Client should use for the Maximum Period of an Observation in the absence of this parameter being included in an Observation. |
+| 'pmin'     | Number | The default value the LwM2M Client should use for the Minimum Period of an Observation in the absence of this parameter being included in an Observation. |
+
+**Returns:**  
+
+* (_Number_): Short Server Id.
+
+**Examples:** 
+
+```js
+coapNode.configure('192.168.1.113', 5683, {
+    lifetime: 600,
+    pmax: 30,
+    pmin: 1
+});
+
+coapNode.configure('leshan.eclipse.org', 5683, {
+    lifetime: 300
+});
+```
+
 <a name="API_bootstrap"></a>
 <br />
 ********************************************
@@ -197,7 +233,9 @@ Send a Bootstrap request to the Bootstrap Server. The Bootstrap Server will conf
 
 **Arguments:**  
 
-1. `callback` (_Function_): `function (err, rsp) { }`, where `rsp` is the response object with a status code to tell whether this request is successful.  
+1. `ip` (_String_): Bootstrap Server ip address.  
+2. `port` (_String_ | _Number_): Bootstrap Server port. 
+3. `callback` (_Function_): `function (err, rsp) { }`, where `rsp` is the response object with a status code to tell whether this request is successful.  
 
     * `rsp.status` (_String_): [Status code](#StatusCode) of the response. Possible status code is '2.04', '4.00' and '4.08'.
 
@@ -214,6 +252,38 @@ cnode.on('bootstrapped', function () {
 
 cnode.bootstrap('leshan.eclipse.org', 5783, function (err, rsp) {
     console.log(rsp);   // { status: '2.04' }
+});
+```
+
+<a name="API_registerAllCfg"></a>
+<br />
+********************************************
+### registerAllCfg([callback])
+Send a register request to Servers that has been configured by `configure()` or the Bootstrap Server. When succeeds, cnode will fire a `registered` event and a `login` event. After successfully register, cnode will select a free UDP port to communicate with the Server.
+
+**Arguments:**  
+
+1. `callback` (_Function_): `function (err, rsp) { }`, where `rsp` is the response object with a status code to tell whether this request is successful.  
+
+    * `rsp.status` (_String_): [Status code](#StatusCode) of the response. Possible status code is '2.01', '2.04', '4.00', '4.04', '4.05', '4.08' and '5.00'.
+    * `rsp.data` (_Array_): The details of each server response.
+
+**Returns:**  
+
+* (none)
+
+**Examples:** 
+
+```js
+cnode.on('registered', function () {
+    console.log('cnode registered to the Server');
+});
+
+cnode.registerAllCfg(function (err, rsp) {
+    console.log(rsp);   // { status: '2.01', data: 
+                        //     [ { shortServerId: 2, status: '2.01' }
+                        //       { shortServerId: 3, status: '2.01' } ]
+                        // }
 });
 ```
 
@@ -258,6 +328,7 @@ Send a deregister request to the Server. The Server will remove the cnode from t
 1. `callback` (_Function_): `function (err, rsp) { }`, where `rsp` is the response object with a status code to tell whether this request is successful.  
 
     * `rsp.status` (_String_): [Status code](#StatusCode) of the response. Possible status code is '2.02', '4.04', '4.08' and '5.00'.
+    * `rsp.data` (_Array_): The details of each server response.
 
 **Returns:**  
 
@@ -271,7 +342,10 @@ cnode.on('deregistered', function () {
 });
 
 cnode.deregister(function (err, rsp) {
-    console.log(rsp);   // { status: '2.02' }
+    console.log(rsp);   // { status: '2.02', data: 
+                        //     [ { shortServerId: 2, status: '2.02' }
+                        //       { shortServerId: 3, status: '2.02' } ]
+                        // }
 });
 ```
 
@@ -293,6 +367,7 @@ Set device attributes of the cnode and send an update request to the Server. Aft
 2. `callback` (_Function_): `function (err, rsp) { }`. Get called after the Server accomplishes the update. `rsp` is the response object with a status code to tell whether this operation is successful.  
 
     * `rsp.status` (_String_): [Status code](#StatusCode) of the response. Possible status code is '2.00', '2.04', '4.00', '4.04', '4.08' and '5.00'.
+    * `rsp.data` (_Array_): The details of each server response.
 
 **Returns:**  
 
@@ -302,7 +377,10 @@ Set device attributes of the cnode and send an update request to the Server. Aft
 
 ```js
 cnode.update({ lifetime: 12000 }, function (err, rsp) {
-    console.log(rsp);   // { status: '2.04' }
+    console.log(rsp);   // { status: '2.04', data: 
+                        //     [ { shortServerId: 2, status: '2.04' }
+                        //       { shortServerId: 3, status: '2.04' } ]
+                        // }
 });
 ```
 
@@ -324,6 +402,7 @@ Send a checkout request to inform the Server that this cnode is going to sleep. 
 2. `callback` (_Function_): `function (err, rsp) { }`, where `rsp` is the response object with a status code to tell whether this request is successful.  
 
     * `rsp.status` (_String_): [Status code](#StatusCode) of the response. Possible status code is '2.04', '4.04', '4.08' and '5.00'.
+    * `rsp.data` (_Array_): The details of each server response.
 
 **Returns:**  
 
@@ -337,7 +416,10 @@ cnode.on('logout', function () {
 });
 
 cnode.checkout(30, function (err, rsp) {
-    console.log(rsp);   // { status: '2.04' }
+    console.log(rsp);   // { status: '2.04', data: 
+                        //     [ { shortServerId: 2, status: '2.04' }
+                        //       { shortServerId: 3, status: '2.04' } ]
+                        // }
 });
 ```
 
@@ -352,6 +434,7 @@ Send a checkin request to inform the Server that this cnode wake up from sleep. 
 1. `callback` (_Function_): `function (err, rsp) { }`, where `rsp` is the response object with a status code to tell whether this request is successful.  
 
     * `rsp.status` (_String_): [Status code](#StatusCode) of the response. Possible status code is '2.04', '4.04', '4.08' and '5.00'.
+    * `rsp.data` (_Array_): The details of each server response.
 
 **Returns:**  
 
@@ -365,7 +448,10 @@ cnode.on('login', function () {
 });
 
 cnode.checkin(function (err, rsp) {
-    console.log(rsp);   // { status: '2.04' }
+    console.log(rsp);   // { status: '2.04', data: 
+                        //     [ { shortServerId: 2, status: '2.04' }
+                        //       { shortServerId: 3, status: '2.04' } ]
+                        // }
 });
 ```
 <a name="EVT_bootstrapped"></a>
