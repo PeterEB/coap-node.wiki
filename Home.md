@@ -193,7 +193,7 @@ so.write('humidity', 1, 'sensorValue', 15.4, function (err, data) {
 <br />
 ********************************************
 ### configure(ip, port[, opts])
-
+Add LwM2M Server configuration to SmartObject `lwm2mSecurity` Object and `lwm2mSecurity` Object.
 
 **Arguments:**  
 
@@ -214,14 +214,34 @@ so.write('humidity', 1, 'sensorValue', 15.4, function (err, data) {
 **Examples:** 
 
 ```js
-coapNode.configure('192.168.1.113', 5683, {
+cnode.configure('192.168.1.113', 5683, {
     lifetime: 600,
     pmax: 30,
     pmin: 1
 });
 
-coapNode.configure('leshan.eclipse.org', 5683, {
-    lifetime: 300
+var so = cnode.getSmartObject();
+so.read('lwm2mSecurity', function (err, data) {
+    if (!err)
+        console.log(data);  // { '0': 
+                            //   { lwm2mServerURI: 'coap://192.168.1.113:5783',
+                            //     bootstrapServer: false,
+                            //     securityMode: 3,
+                            //     pubKeyId: '',
+                            //     serverPubKeyId: '',
+                            //     secretKey: '',
+                            //     shortServerId: 1 },
+});
+
+so.read('lwm2mSecurity', function (err, data) {
+    if (!err)
+        console.log(data);  // { '0': 
+                            //   { shortServerId: 1,
+                            //     lifetime: 600,
+                            //     notificationStoring: true,
+                            //     binding: 'U',
+                            //     defaultMinPeriod: 10,
+                            //     defaultMaxPeriod: 300 },
 });
 ```
 
@@ -259,7 +279,7 @@ cnode.bootstrap('leshan.eclipse.org', 5783, function (err, rsp) {
 <br />
 ********************************************
 ### registerAllCfg([callback])
-Send a register request to Servers that has been configured by `configure()` or the Bootstrap Server. When succeeds, cnode will fire a `registered` event and a `login` event. After successfully register, cnode will select a free UDP port to communicate with the Server.
+Send a register request to Servers that has been added in SmartObject `lwm2mSecurity` Object and `lwm2mSecurity` Object by `configure()` or the Bootstrap Server. When succeeds, cnode will fire a `registered` event and a `login` event. After successfully register, cnode will select a free UDP port to communicate with the Server.
 
 **Arguments:**  
 
