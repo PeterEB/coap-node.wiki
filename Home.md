@@ -101,11 +101,97 @@ cnode.write('/lightCtrl/0/onOff', true, function (err, rsp) {
     console.log(rsp);      // { status: '2.04' }
 });
 ```
+<a name="Bootstrap"></a>
+<br />
+********************************************
+## 5. Bootstrap
+
+The Bootstrap Interface is used to provision essential information into the LwM2M Client to enable the LwM2M Client to register with one or more LwM2M Servers.
+
+There are two bootstrap modes supported by the `coap-node`:
+
+* [Factory Bootstrap](#FactoryBootstrap)
+* [Client Initiated Bootstrap](#ClientBootstrap)
+
+<a name="FactoryBootstrap"></a>
+<br />
+********************************************
+### Factory Bootstrap
+
+
+* Step 1: 
+```js
+// Suppose your smartobject has been initialized
+var cnode = new CoapNode('my_first_node', so);
+
+// configure server who you want to register
+coapNode.configure('leshan.eclipse.org', 5683, {
+    lifetime: 300
+});
+
+coapNode.configure('127.0.0.1', 5683, {
+    lifetime: 600,
+    pmax: 30,
+    pmin: 1
+});
+```
+
+* Step 2: 
+```js
+cnode.on('registered', function () {
+    // If the registration procedure completes successfully, 'registered' will be fired
+
+    // after registered, start your application
+});
+
+// register to a Server with its ip and port
+coapNode.registerAllCfg(function (err, rsp) {
+    console.log(rsp);   // { 
+                        //     status: '2.01',
+                        //     [ { shortServerId: 2, status: '2.01' }
+                        //       { shortServerId: 3, status: '2.01' } ]
+                        // }
+});
+
+```
+
+<a name="ClientBootstrap"></a>
+<br />
+********************************************
+### Client Initiated Bootstrap
+
+
+```js
+cnode.on('bootstrapped', function () {
+    // If the bootstrap procedure completes successfully, 'bootstrapped' will be fired
+
+    // after bootstrapped, you can register to all the servers that have been configured by bootstrap procedure
+    coapNode.registerAllCfg(function (err, rsp) {
+        console.log(rsp);   // { 
+                            //     status: '2.01',
+                            //     [ { shortServerId: 2, status: '2.01' }
+                            //       { shortServerId: 3, status: '2.01' } ]
+                            // }
+    });
+});
+
+cnode.on('registered', function () {
+    // If the registration procedure completes successfully, 'registered' will be fired
+
+    // after registered, start your application
+});
+
+// bootstrap to a Bootstrap Server with its ip and port
+coapNode.bootstrap('192.198.1.107', 5783, function (err, rsp) {
+    console.log(rsp);   // { status: '2.04' }
+});
+```
+
 
 <a name="CoapNodeClass"></a>
 <br />
 ********************************************
-## 5. CoapNode Class
+## 6. CoapNode Class
 Exposed by `require('coap-node')`.  
   
 * An instance of this class is denoted as **cnode** in this document. Configurations of connection are read from the `config.js` file in the `lib` folder of the module.  
