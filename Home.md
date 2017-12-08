@@ -159,7 +159,7 @@ coapNode.registerAllCfg(function (err, rsp) {
 <br />
 ********************************************
 ### Client Initiated Bootstrap
-Client Initiated Bootstrap is to configure the servers information by The Bootstrap Server. `coap-node` sends Bootstrap request to The Bootstrap Server. The LwM2M Bootstrap-Server configures the `coap-node` with the Bootstrap Information using the 'Write' and/or 'Delete' operation. (This means that is possible to delete the existing configuration.)
+Client Initiated Bootstrap is to configure the servers information by The Bootstrap Server. When `coap-node` sends Bootstrap request to The Bootstrap Server. The LwM2M Bootstrap-Server will configures the `coap-node` with the Bootstrap Information using the 'Write' and/or 'Delete' operation. (This means that is possible to delete the existing configuration.)
 
 You can use [**lwm2m-bs-server**](https://github.com/PeterEB/lwm2m-bs-server) or [Leshan bootstrap server](http://leshan.eclipse.org/bs/) to implement your Bootstrap Server.
 
