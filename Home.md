@@ -287,7 +287,7 @@ Add LwM2M Server configuration to SmartObject `lwm2mSecurity` Object and `lwm2mS
 
 1. `ip` (_String_): Server ip address.  
 2. `port` (_String_ | _Number_): Server port.  
-3. `opts` (_Object_): The options with possible properties given in the following table.
+3. `opts` (_Object_): Server configuration options. The options with possible properties given in the following table.
 
 | Property   | Type   | Description                                             |
 |------------|--------|---------------------------------------------------------|
