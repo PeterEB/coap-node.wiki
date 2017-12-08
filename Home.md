@@ -113,13 +113,14 @@ There are two bootstrap modes supported by the `coap-node`:
 * [Factory Bootstrap](#FactoryBootstrap)
 * [Client Initiated Bootstrap](#ClientBootstrap)
 
+
 <a name="FactoryBootstrap"></a>
 <br />
 ********************************************
 ### Factory Bootstrap
+Factory Bootstrap is to configure the servers information by `coap-node` API. When the `coap-node` start, the `coap-node` has been configured with the necessary Bootstrap Information.
 
-
-* Step 1: 
+* Step 1: Server configuration initialzation.
 ```js
 // Suppose your smartobject has been initialized
 var cnode = new CoapNode('my_first_node', so);
@@ -136,7 +137,7 @@ coapNode.configure('127.0.0.1', 5683, {
 });
 ```
 
-* Step 2: 
+* Step 2: Client device registration.
 ```js
 cnode.on('registered', function () {
     // If the registration procedure completes successfully, 'registered' will be fired
@@ -146,8 +147,7 @@ cnode.on('registered', function () {
 
 // register to a Server with its ip and port
 coapNode.registerAllCfg(function (err, rsp) {
-    console.log(rsp);   // { 
-                        //     status: '2.01',
+    console.log(rsp);   // {  status: '2.01', data:
                         //     [ { shortServerId: 2, status: '2.01' }
                         //       { shortServerId: 3, status: '2.01' } ]
                         // }
@@ -159,16 +159,18 @@ coapNode.registerAllCfg(function (err, rsp) {
 <br />
 ********************************************
 ### Client Initiated Bootstrap
+Client Initiated Bootstrap is to configure the servers information by The Bootstrap Server. `coap-node` sends Bootstrap request to The Bootstrap Server. The LwM2M Bootstrap-Server configures the `coap-node` with the Bootstrap Information using the 'Write' and/or 'Delete' operation. (This means that is possible to delete the existing configuration.)
 
+You can use [**lwm2m-bs-server**](https://github.com/PeterEB/lwm2m-bs-server) or [Leshan bootstrap server](http://leshan.eclipse.org/bs/) to implement your Bootstrap Server.
 
+If the Bootstrap Server is exist, you can bootstrap to it:
 ```js
 cnode.on('bootstrapped', function () {
     // If the bootstrap procedure completes successfully, 'bootstrapped' will be fired
 
-    // after bootstrapped, you can register to all the servers that have been configured by bootstrap procedure
+    // after bootstrapped, you can register to all the servers that have been configured by Bootstrap Server
     coapNode.registerAllCfg(function (err, rsp) {
-        console.log(rsp);   // { 
-                            //     status: '2.01',
+        console.log(rsp);   // { status: '2.01', data:
                             //     [ { shortServerId: 2, status: '2.01' }
                             //       { shortServerId: 3, status: '2.01' } ]
                             // }
