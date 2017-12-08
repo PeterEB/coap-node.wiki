@@ -338,7 +338,7 @@ so.read('lwm2mSecurity', function (err, data) {
 <br />
 ********************************************
 ### bootstrap(ip, port[, callback])
-Send a Bootstrap request to the Bootstrap Server. The Bootstrap Server will configure some Resources of the Bootstrap Information. When finished, cnode will fire a `bootstrapped` event. After successfully bootstrapped, cnode will register the configured Servers.
+Send a Bootstrap request to the Bootstrap Server. The Bootstrap Server will configure some Resources of the Bootstrap Information. When finished, cnode will fire a `bootstrapped` event. After successfully bootstrapped, cnode can use `registerAllCfg()` to register the configured Servers.
 
 **Arguments:**  
 
