@@ -7,6 +7,7 @@
 [**Bootstrap**](#Bootstrap)  
 * [Factory Bootstrap](#FactoryBootstrap)  
 * [Client Initiated Bootstrap](#ClientBootstrap)  
+
 [**CoapNode Class**](#CoapNodeClass)
 * APIs
     * [new CoapNode()](#API_CoapNode)
