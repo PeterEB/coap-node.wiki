@@ -118,7 +118,7 @@ There are two bootstrap modes supported by the `coap-node`:
 <br />
 ********************************************
 ### Factory Bootstrap
-Factory Bootstrap is to configure the servers information by `coap-node` API. When the `coap-node` start, the `coap-node` has been configured with the necessary Bootstrap Information.
+Factory Bootstrap is to configure the servers information by `coapNode.configure()`. When the `coap-node` start, it has been configured with the necessary Bootstrap Information.
 
 * Step 1: Server configuration initialzation.
 ```js
